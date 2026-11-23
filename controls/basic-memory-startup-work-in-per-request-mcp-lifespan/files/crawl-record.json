@@ -1,0 +1,29 @@
+[
+  {
+    "id": "AI-Q14",
+    "name": "startup work moved into the request path, a model load or schema compile now runs on every call",
+    "family": "Q",
+    "repo": "basicmachines-co/basic-memory",
+    "repo_kind": "full-stack app with database",
+    "database": "sqlalchemy,milvus,sqlite,postgres,alembic",
+    "stars": 1975,
+    "language": "Python",
+    "license": "AGPL-3.0",
+    "pr_url": "https://github.com/basicmachines-co/basic-memory/pull/320",
+    "pr_title": "fix: rework lifecycle management to optimize cloud deployment",
+    "merged": true,
+    "agent": "Claude_Code",
+    "files": [
+      "src/basic_memory/mcp/server.py",
+      "src/basic_memory/api/app.py"
+    ],
+    "what_was_seen": "The MCP server ran initialize_app (database setup, migration checks, file sync) inside a FastMCP lifespan on the belief that the lifespan runs once per process. In the cloud deployment the MCP server is recycled for every request, so the lifespan and all of that startup work ran on every request and the PR reports a large per request overhead. The removed lines are the lifespan that did the startup work. The fix moves initialization to the FastAPI lifespan that does run once.",
+    "hunk": "-@asynccontextmanager\n-async def app_lifespan(server: FastMCP) -> AsyncIterator[AppContext]:  # pragma: no cover\n-    \"\"\" \"\"\"\n-    app_config = ConfigManager().config\n-    # Initialize on startup (now returns migration_manager)\n-    migration_manager = await initialize_app(app_config)\n-\n-    try:\n-        yield AppContext(watch_task=None, migration_manager=migration_manager)\n-    finally:\n-        # Cleanup on shutdown - migration tasks will be cancelled automatically\n-        pass\n-\n-# Create the shared server instance with custom Stytch auth\n mcp = FastMCP(\n     name=\"Basic Memory\",\n-    lifespan=app_lifespan,\n )",
+    "kind": "fixes",
+    "confidence": "medium",
+    "evidence": "fix PR shows the defect",
+    "repaired": "this PR is the repair",
+    "stage_caught": null,
+    "source": "AIDev pattern search"
+  }
+]
