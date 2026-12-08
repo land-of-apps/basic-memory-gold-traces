@@ -1,6 +1,24 @@
 # Basic Memory: database init and project reconciliation run in an MCP lifespan that the cloud recreates per request
 
-    upstream       basicmachines-co/basic-memory
+<!-- cover:start -->
+## At a glance
+
+Basic Memory is a local-first knowledge base that AI clients reach over MCP. Its database set-up and project reconciliation ran in the MCP server's 'lifespan', which is meant to run once per process. In the cloud deployment the MCP server is recreated per request, so all of that start-up work, including database migrations checks and syncing every project, ran on every call. PR 320 moves it to real start-up. **Performance, resiliency, SQL.** Control case (fixed upstream); captured, not reproduced.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## Recordings
+
+This case was captured from the upstream fix and has not been reproduced or recorded with AppMap yet. The issue graph is drawn from the code at the commit before the fix.
+
+## Where to look
+
+The defect and the fix are quoted from the code in the sections below; the fix itself is in [`files/fix.diff`](files/fix.diff).
+
+---
+<!-- cover:end -->
+
+upstream       basicmachines-co/basic-memory
     what it is     Local-first knowledge base exposed to LLM clients over MCP; a FastMCP
                    server plus a FastAPI app, SQLite via SQLAlchemy/Alembic, a file watcher
                    that syncs markdown into the database

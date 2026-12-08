@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong before the fix",
+ "steps": [
+  {
+   "title": "The cloud receives an MCP request",
+   "sub": "The MCP server instance is created for it"
+  },
+  {
+   "title": "Its lifespan runs initialize_app",
+   "sub": "Open or create the database, run migrations if needed",
+   "tone": "bad"
+  },
+  {
+   "title": "reconcile_projects_with_config runs",
+   "sub": "Syncs every configured project with the project table",
+   "tone": "bad"
+  },
+  {
+   "title": "Only then is the request handled",
+   "sub": ""
+  }
+ ],
+ "looks": {
+  "title": "What the client sees",
+  "value": "Answers arrive",
+  "sub": "Every call succeeds",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual cost",
+  "value": "Start-up on every call",
+  "sub": "Several database round-trips added to each request",
+  "tone": "bad"
+ },
+ "caption": "From the code at BASE 324844a670 (mcp/server.py app_lifespan) and the fix ea2e93d926 (PR 320)."
+}
